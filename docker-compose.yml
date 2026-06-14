@@ -1,0 +1,10 @@
+services:
+  helpdesk-app:
+    build: .
+
+    ports:
+      - "8084:8083"
+
+    container_name: helpdesk-app
+
+    restart: always

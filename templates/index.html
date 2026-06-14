@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Help Desk Ticketing System</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<h1>Help Desk Ticketing System</h1>
+
+<form action="/add" method="POST">
+
+    <input
+        type="text"
+        name="title"
+        placeholder="Ticket Title"
+        required>
+
+    <input
+        type="text"
+        name="description"
+        placeholder="Description"
+        required>
+
+    <button type="submit">
+        Create Ticket
+    </button>
+
+</form>
+
+<hr>
+
+<table border="1">
+
+<tr>
+    <th>ID</th>
+    <th>Title</th>
+    <th>Description</th>
+    <th>Status</th>
+    <th>Actions</th>
+</tr>
+
+{% for ticket in tickets %}
+
+<tr>
+
+<td>{{ ticket[0] }}</td>
+<td>{{ ticket[1] }}</td>
+<td>{{ ticket[2] }}</td>
+<td>{{ ticket[3] }}</td>
+
+<td>
+
+<a href="/close/{{ ticket[0] }}">
+Close
+</a>
+
+|
+
+<a href="/delete/{{ ticket[0] }}">
+Delete
+</a>
+
+</td>
+
+</tr>
+
+{% endfor %}
+
+</table>
+
+</body>
+</html>
