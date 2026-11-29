@@ -1,2 +1,14 @@
-tickets.db
+# Python
 __pycache__/
+*.pyc
+*.pyo
+venv/
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Local databases (the app creates them on first start)
+*.db
+
+# macOS
+.DS_Store
