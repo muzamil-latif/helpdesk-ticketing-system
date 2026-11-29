@@ -1,76 +1,84 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Help Desk Ticketing System</title>
+{% extends "base.html" %}
+{% block content %}
 
-    <link
-        rel="stylesheet"
-        href="{{ url_for('static', filename='style.css') }}">
-</head>
-<body>
+<div class="summary">
+    <div class="card"><span class="count">{{ open_count }}</span> Open</div>
+    <div class="card"><span class="count">{{ closed_count }}</span> Closed</div>
+</div>
 
-<h1>Help Desk Ticketing System</h1>
+<form action="{{ url_for('add_ticket') }}" method="POST">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
 
-<form action="/add" method="POST">
+    {% if error %}
+    <p class="error" role="alert">{{ error }}</p>
+    {% endif %}
 
-    <input
-        type="text"
-        name="title"
-        placeholder="Ticket Title"
-        required>
+    <input type="text" name="title" placeholder="Ticket Title" maxlength="120" required>
+    <input type="text" name="description" placeholder="Description" maxlength="1000" required>
 
-    <input
-        type="text"
-        name="description"
-        placeholder="Description"
-        required>
+    <select name="priority" aria-label="Priority">
+        {% for p in priorities %}
+        <option value="{{ p }}" {% if p == 'Medium' %}selected{% endif %}>{{ p }} priority</option>
+        {% endfor %}
+    </select>
 
-    <button type="submit">
-        Create Ticket
-    </button>
-
+    <button type="submit">Create Ticket</button>
 </form>
 
-<hr>
+<nav class="filters">
+    <a href="{{ url_for('index') }}" class="{{ '' if current_filter else 'active' }}">All</a>
+    <a href="{{ url_for('index', status='Open') }}"
+       class="{{ 'active' if current_filter == 'Open' else '' }}">Open</a>
+    <a href="{{ url_for('index', status='Closed') }}"
+       class="{{ 'active' if current_filter == 'Closed' else '' }}">Closed</a>
+</nav>
 
-<table border="1">
+<div class="table-wrap">
+<table>
+    <tr>
+        <th>ID</th>
+        <th>Title</th>
+        <th>Description</th>
+        <th>Priority</th>
+        <th>Status</th>
+        <th>Created</th>
+        <th>Actions</th>
+    </tr>
 
-<tr>
-    <th>ID</th>
-    <th>Title</th>
-    <th>Description</th>
-    <th>Status</th>
-    <th>Actions</th>
-</tr>
-
-{% for ticket in tickets %}
-
-<tr>
-
-<td>{{ ticket[0] }}</td>
-<td>{{ ticket[1] }}</td>
-<td>{{ ticket[2] }}</td>
-<td>{{ ticket[3] }}</td>
-
-<td>
-
-<a href="/close/{{ ticket[0] }}">
-Close
-</a>
-
-|
-
-<a href="/delete/{{ ticket[0] }}">
-Delete
-</a>
-
-</td>
-
-</tr>
-
-{% endfor %}
-
+    {% for ticket in tickets %}
+    <tr>
+        <td>{{ ticket.id }}</td>
+        <td>{{ ticket.title }}</td>
+        <td>{{ ticket.description }}</td>
+        <td><span class="badge priority-{{ ticket.priority | lower }}">{{ ticket.priority }}</span></td>
+        <td><span class="badge status-{{ ticket.status | lower }}">{{ ticket.status }}</span></td>
+        <td>{{ ticket.created_at or '—' }}</td>
+        <td>
+            {% if ticket.status == 'Open' %}
+            <form class="inline" method="POST" action="{{ url_for('close_ticket', ticket_id=ticket.id) }}">
+                <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                <input type="hidden" name="filter" value="{{ current_filter or '' }}">
+                <button type="submit" class="link-btn">Close</button>
+            </form>
+            {% else %}
+            <form class="inline" method="POST" action="{{ url_for('reopen_ticket', ticket_id=ticket.id) }}">
+                <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                <input type="hidden" name="filter" value="{{ current_filter or '' }}">
+                <button type="submit" class="link-btn">Reopen</button>
+            </form>
+            {% endif %}
+            |
+            <form class="inline" method="POST" action="{{ url_for('delete_ticket', ticket_id=ticket.id) }}">
+                <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                <input type="hidden" name="filter" value="{{ current_filter or '' }}">
+                <button type="submit" class="link-btn danger">Delete</button>
+            </form>
+        </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="7">No tickets{% if current_filter %} with status {{ current_filter }}{% endif %}.</td></tr>
+    {% endfor %}
 </table>
+</div>
 
-</body>
-</html>
+{% endblock %}
