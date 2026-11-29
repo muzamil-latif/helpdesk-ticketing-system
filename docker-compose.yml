@@ -1,10 +1,12 @@
 services:
   helpdesk-app:
     build: .
-
+    container_name: helpdesk-app
     ports:
       - "8084:8083"
+    volumes:
+      - helpdesk-data:/data
+    restart: unless-stopped
 
-    container_name: helpdesk-app
-
-    restart: always
+volumes:
+  helpdesk-data:

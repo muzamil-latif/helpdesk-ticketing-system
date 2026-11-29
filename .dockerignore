@@ -1,0 +1,12 @@
+.git
+.github
+.gitignore
+.vscode
+.DS_Store
+__pycache__
+*.pyc
+.pytest_cache
+.ruff_cache
+*.db
+README.md
+docker-compose.yml
